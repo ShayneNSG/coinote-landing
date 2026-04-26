@@ -54,28 +54,42 @@ export default function Home() {
     <main className="min-h-screen flex flex-col items-center justify-center px-6">
       <div className="w-full max-w-[640px] flex flex-col items-center text-center">
         {/* Headline */}
-        <h1 className="font-serif text-[80px] leading-none text-primary">
+        <h1
+          className="font-serif text-[80px] leading-none text-primary animate-fadeInUp"
+        >
           Coinote
         </h1>
 
         {/* Tagline */}
-        <p className="mt-8 text-[36px] leading-tight text-secondary font-normal">
+        <p
+          className="mt-8 text-[36px] leading-tight text-secondary font-normal animate-fadeInUp"
+          style={{ animationDelay: "150ms" }}
+        >
           A quiet place for your spending.
         </p>
 
-        {/* Coming soon */}
-        <p className="mt-12 text-[16px] text-tertiary">
-          Coming soon to iPhone. Be the first to know.
-        </p>
-
-        {/* Form section */}
-        <div className="mt-10 w-full max-w-[360px]">
-          {isSuccess ? (
-            <p className="text-[24px] text-primary font-normal">
-              You&apos;re on the list. Talk soon.
+        {isSuccess ? (
+          <p
+            className="mt-12 text-[24px] text-secondary font-normal animate-fadeInUp"
+            style={{ animationDelay: "300ms" }}
+          >
+            You&apos;re on the list. Talk soon.
+          </p>
+        ) : (
+          <>
+            {/* Coming soon */}
+            <p
+              className="mt-12 text-[16px] text-tertiary animate-fadeInUp"
+              style={{ animationDelay: "300ms" }}
+            >
+              Coming soon to iPhone. Be the first to know.
             </p>
-          ) : (
-            <>
+
+            {/* Form section */}
+            <div
+              className="mt-10 w-full max-w-[360px] animate-fadeInUp"
+              style={{ animationDelay: "450ms" }}
+            >
               <form onSubmit={handleSubmit} className="flex flex-col gap-3">
                 <label htmlFor="email" className="sr-only">
                   Email address
@@ -105,12 +119,15 @@ export default function Home() {
               <p className="mt-6 text-[13px] text-muted">
                 No spam. One email when we launch.
               </p>
-            </>
-          )}
-        </div>
+            </div>
+          </>
+        )}
 
         {/* Footer */}
-        <footer className="mt-[120px] text-[14px] text-muted">
+        <footer
+          className="mt-[120px] text-[14px] text-muted animate-fadeInUp"
+          style={{ animationDelay: "600ms" }}
+        >
           Building in public →{" "}
           <a
             href="https://tiktok.com/@ShayneNSG"
