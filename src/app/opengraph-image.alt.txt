@@ -1,0 +1,1 @@
+Coinote. A quiet place for your spending. A gold heatmap of a month, one square per day.

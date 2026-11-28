@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
 import "./globals.css";
 
@@ -15,10 +15,39 @@ const inter = Inter({
   display: "swap",
 });
 
+const title = "Coinote · A quiet place for your spending";
+const description =
+  "A money journal for iPhone. Type what you spend, and see your month as a gold heatmap. Coming soon.";
+
 export const metadata: Metadata = {
-  title: "Coinote - A quiet place for your spending",
-  description:
-    "Coming soon to iPhone. Join the waitlist to be the first to know when Coinote launches.",
+  metadataBase: new URL("https://coinoteapp.com"),
+  title: {
+    default: title,
+    template: "%s · Coinote",
+  },
+  description,
+  applicationName: "Coinote",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Coinote",
+    title,
+    description,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@coinoteapp",
+    creator: "@ShayneNSG",
+    title,
+    description,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1A130D",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -28,7 +57,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${instrumentSerif.variable} ${inter.variable}`}>
-      <body className="bg-background font-sans antialiased">{children}</body>
+      <body className="min-h-dvh bg-background font-sans text-secondary antialiased">
+        {children}
+      </body>
     </html>
   );
 }

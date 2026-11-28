@@ -21,9 +21,19 @@ cp .env.local.example .env.local
 ```sql
 CREATE TABLE waitlist (
   email TEXT PRIMARY KEY,
-  source TEXT DEFAULT 'landing'
+  source TEXT DEFAULT 'landing',
+  wants_desktop BOOLEAN NOT NULL DEFAULT false
 );
 ```
+
+`wants_desktop` records the "I'd use Coinote on desktop." checkbox. On an existing table, add it with:
+
+```sql
+ALTER TABLE public.waitlist
+  ADD COLUMN IF NOT EXISTS wants_desktop BOOLEAN NOT NULL DEFAULT false;
+```
+
+The API route still saves the email if this column is missing.
 
 4. Run the development server:
 
@@ -32,6 +42,18 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Link preview card
+
+`src/app/opengraph-image.png` and `twitter-image.png` are rendered from `scripts/og/og-card.html`:
+
+```bash
+node scripts/og/render.mjs
+```
+
+## Design
+
+Read `PRODUCT.md` and `DESIGN.md` before changing the look. The brand rules marked LOCKED don't change without Shayne.
 
 ## Tech Stack
 

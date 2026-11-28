@@ -36,7 +36,7 @@ A journal, not a finance tool. Coinote records what you spent because you typed 
 - The app is feature-complete and heading to TestFlight, then the App Store.
 - Business model: free app, logging free forever, one-time unlock (no subscription). Purchases are handled by Apple (StoreKit 2). There is no server in the app.
 - The only server anywhere is this site's waitlist (Supabase). The site is hosted on Vercel.
-- Shayne builds in public on TikTok (@ShayneNSG) and X (@coinoteapp).
+- Coinote posts on X as @coinoteapp. Shayne builds in public on X as @ShayneNSG.
 
 ## Capabilities and Constraints
 
@@ -48,23 +48,26 @@ A journal, not a finance tool. Coinote records what you spent because you typed 
 
 **LOCKED: never promise features that don't exist yet.** No sync, no widget, no web app, no data import or transfer, no "AI-powered". These may appear only after they ship.
 
-**Undecided / pending:**
+**Decided (2026-11-28):**
+- Waitlist emails: the beta (TestFlight) invite and the launch. Fine print: "No spam. Just the beta invite and the launch."
+- Desktop demand test: waitlist checkbox "I'd use Coinote on desktop." saved as `wants_desktop`. It measures interest only and must not read as a promise.
+- Social links: X @coinoteapp (product) and X @ShayneNSG (building in public). TikTok is no longer linked.
+- Contact email for privacy and support: trycoinote@gmail.com.
+
+**Pending:**
 - TestFlight public link (not live yet).
 - App Store link and badge (after launch).
-- Desktop demand test: waitlist checkbox "I'd use Coinote on desktop." This measures interest only and must not read as a promise.
-- Whether the TikTok link stays on @ShayneNSG or moves to a Coinote account.
-- Contact email for privacy/support.
 
 ## Brand Commitments
 
 **LOCKED. Do not change these.**
 
-- **Feel:** "Leather-bound journal by candlelight." Warm near-black background, muted dusty gold accent, cream text.
+- **Feel:** "Leather-bound journal by candlelight." Warm near-black background, muted dusty gold accent, cream text. The site uses the app's exact values from `Theme.swift` (background `#1A130D`, gold `#C9986A`).
 - **Wordmark:** the "Coinote" wordmark is set in **Instrument Serif** (Google Fonts, weight 400). Keep it.
 - **Heatmap:** the signature visual. **Gold only.** Category colors never appear on the heatmap.
 - **Tone:** quiet, calm, confident. No hype, no exclamation marks, no emoji, no "AI-powered".
 - **References we're moving toward:** Sunflower and HabitKit (calm, premium, lots of space). This is a refinement of the current site, not a new look.
-- **Existing copy to keep:** headline "A quiet place for your spending."
+- **Approved copy:** headline "A quiet place for your spending." Explanation "A money journal for iPhone. Type what you spend, and see your month as a gold heatmap." Facts "Typed by hand. · No bank, no budgets. · Stays on your phone." Success "You're on the list. We'll email you when Coinote is ready."
 
 ## Evidence on Hand
 
