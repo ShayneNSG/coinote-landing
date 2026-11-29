@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 
+// Palette matches the iPhone app's Theme.swift. See DESIGN.md before changing anything here.
 const config: Config = {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -13,30 +14,34 @@ const config: Config = {
         serif: ["var(--font-instrument-serif)", "serif"],
       },
       colors: {
-        background: "#0F0E0C",
+        // Backgrounds
+        background: "#1A130D", // app bgPrimary
+        surface: "#1F1C18", // app bgSurface: input fill, heatmap card
+        divider: "#2A2622", // app bgBorder
+        "input-border": "#6A6155", // 3:1 against the page, so the field reads as a field
+        // Text
         primary: "#F5F1E8",
         secondary: "#D4CFC2",
-        tertiary: "#8A8378",
-        muted: "#6B665C",
-        input: "#1A1816",
-        "input-border": "#2A2622",
-        accent: "#D4A574",
-        "accent-hover": "#C29560",
+        tertiary: "#8A8378", // smallest readable text (4.5:1 or better on page and surface)
+        muted: "#6B665C", // decorative only, never for text people must read
+        // Gold
+        accent: "#C9986A", // app goldStandard
+        "accent-hover": "#D6A777",
+        // Heatmap: gold only, never category colors
+        "cell-empty": "#2E281E",
+        "gold-mid": "#8B6F45",
+        "gold-standard": "#C9986A",
+        "gold-bright": "#F5C98A",
       },
-      keyframes: {
-        fadeInUp: {
-          "0%": {
-            opacity: "0",
-            transform: "translateY(8px)",
-          },
-          "100%": {
-            opacity: "1",
-            transform: "translateY(0)",
-          },
-        },
-      },
-      animation: {
-        fadeInUp: "fadeInUp 600ms ease-out both",
+      fontSize: {
+        // Type ramp (see DESIGN.md)
+        wordmark: ["clamp(4rem, 17vw, 5rem)", { lineHeight: "1" }],
+        headline: ["clamp(1.75rem, 7.2vw, 2.25rem)", { lineHeight: "1.2" }],
+        lead: ["1.125rem", { lineHeight: "1.6" }],
+        body: ["1rem", { lineHeight: "1.65" }],
+        label: ["0.875rem", { lineHeight: "1.5" }],
+        fine: ["0.8125rem", { lineHeight: "1.5" }],
+        micro: ["0.5625rem", { lineHeight: "1", letterSpacing: "0.08em" }],
       },
     },
   },
