@@ -40,17 +40,7 @@ export default function SupportPage() {
         </p>
       </Section>
 
-      <Section title="How do I restore a purchase?">
-        <ol className="list-decimal space-y-2 pl-5 marker:text-tertiary">
-          <li>Make sure you&rsquo;re signed in with the Apple ID you used to buy the unlock.</li>
-          <li>Open Coinote and go to Settings.</li>
-          <li>Tap Restore Purchases. (It&rsquo;s also on the unlock screen.)</li>
-        </ol>
-        <p>
-          If you&rsquo;re in a Family Sharing group with the person who bought it, the unlock works
-          for you too. If it still doesn&rsquo;t show up, email us and we&rsquo;ll help.
-        </p>
-      </Section>
+      {/* TODO: add "How do I restore a purchase?" back when the unlock ships. See README. */}
 
       <Section title="How do I get in touch?">
         <p>
