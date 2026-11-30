@@ -72,8 +72,8 @@ A journal, not a finance tool. Coinote records what you spent because you typed 
 
 ## Evidence on Hand
 
-- App screenshots (demo data, never real spending): `~/Desktop/Projects/Coinote/Coinote/screenshots/` (01-home, 02-day-detail, 03-add-suggestion, 04-look-back, 05-category).
-- Brand assets: `~/Desktop/Projects/Coinote Assets/` (`Coinoteicon.png`, mockups `coinote-mockup-home.png`, `coinote-mockup-add-expense.png`).
+- App screenshots (demo data, never real spending): `~/Developer/Projects/Coinote/Coinote/screenshots/` (01-home, 02-day-detail, 03-add-suggestion, 04-look-back, 05-category).
+- Brand assets: `~/Developer/Projects/Coinote Assets/` (`Coinoteicon.png`, mockups `coinote-mockup-home.png`, `coinote-mockup-add-expense.png`).
 - App visual tokens (source of truth for the gold ramp): `Coinote/Theme/Theme.swift` in the app repo.
 - **Absent, do not fabricate:** testimonials, user counts, waitlist numbers, press, ratings, price claims beyond what's launched.
 
