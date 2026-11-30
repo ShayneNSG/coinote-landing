@@ -41,10 +41,16 @@ const config: Config = {
         body: ["1rem", { lineHeight: "1.65" }],
         label: ["0.875rem", { lineHeight: "1.5" }],
         fine: ["0.8125rem", { lineHeight: "1.5" }],
+        // Day card (sizes from the app's Day Detail rows)
+        amount: ["1.0625rem", { lineHeight: "1.4" }],
+        row: ["0.9375rem", { lineHeight: "1.35" }],
+        caption: ["0.75rem", { lineHeight: "1" }], // "Sample month" and the tap hint
         micro: ["0.5625rem", { lineHeight: "1", letterSpacing: "0.08em" }],
       },
     },
   },
+  // hover: styles apply only on devices that really hover, so a tap on iPhone doesn't leave a sticky hover.
+  future: { hoverOnlyWhenSupported: true },
   plugins: [],
 };
 

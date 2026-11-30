@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { WAITLIST_JOINED_EVENT } from "@/lib/events";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_EMAIL_LENGTH = 254;
@@ -62,6 +63,7 @@ export function WaitlistForm() {
         return fail(typeof data.error === "string" ? data.error : MESSAGES.server);
       }
       setIsSuccess(true);
+      window.dispatchEvent(new Event(WAITLIST_JOINED_EVENT));
     } catch {
       fail(MESSAGES.network);
     } finally {
@@ -153,7 +155,7 @@ export function WaitlistForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className={`w-full rounded-lg bg-accent px-4 py-3.5 text-body font-medium text-background transition-[background-color,transform] duration-150 ease-out hover:bg-accent-hover active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-70 disabled:active:scale-100 motion-reduce:transition-colors motion-reduce:active:scale-100 ${focusRing}`}
+          className={`w-full rounded-lg bg-accent px-4 py-3.5 text-body font-medium text-background transition-[background-color,transform] duration-150 ease-[var(--ease-out)] hover:bg-accent-hover active:scale-[0.96] active:duration-[90ms] disabled:cursor-not-allowed disabled:opacity-70 disabled:active:scale-100 motion-reduce:transition-colors motion-reduce:active:scale-100 ${focusRing}`}
         >
           {isLoading ? "Joining…" : "Join the waitlist"}
         </button>

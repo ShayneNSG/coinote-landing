@@ -65,6 +65,7 @@ A journal, not a finance tool. Coinote records what you spent because you typed 
 - **Feel:** "Leather-bound journal by candlelight." Warm near-black background, muted dusty gold accent, cream text. The site uses the app's exact values from `Theme.swift` (background `#1A130D`, gold `#C9986A`).
 - **Wordmark:** the "Coinote" wordmark is set in **Instrument Serif** (Google Fonts, weight 400). Keep it.
 - **Heatmap:** the signature visual. **Gold only.** Category colors never appear on the heatmap.
+- **Sample data on the site:** the interactive heatmap uses an invented "Sample month" (`src/lib/sampleMonth.ts`): harmless entries, no real spending, no employer or place names. Never show or announce its month name or year; days read "Thursday the 12th".
 - **Tone:** quiet, calm, confident. No hype, no exclamation marks, no emoji, no "AI-powered".
 - **References we're moving toward:** Sunflower and HabitKit (calm, premium, lots of space). This is a refinement of the current site, not a new look.
 - **Approved copy:** headline "A quiet place for your spending." Explanation "A money journal for iPhone. Type what you spend, and see your month as a gold heatmap." Facts "Typed by hand. · No bank, no budgets. · Stays on your phone." Success "You're on the list. We'll email you when Coinote is ready."

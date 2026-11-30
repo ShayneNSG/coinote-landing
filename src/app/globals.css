@@ -3,6 +3,13 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* Motion tokens (Emil Kowalski's strong ease-out for UI). */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    /* Heatmap cell pitch: 44px tap targets at 390px, shrinking only on narrower phones. */
+    --pitch: clamp(36px, calc((100vw - 80px) / 7), 44px);
+  }
+
   html {
     color-scheme: dark;
     background-color: #1a130d;
@@ -43,16 +50,123 @@
 @layer utilities {
   /* Staged entrance for the home page. Stagger with an inline --delay (~80ms apart). */
   .enter {
-    animation: enter-up 500ms cubic-bezier(0.2, 0, 0, 1) both;
+    animation: enter-up 500ms var(--ease-out) both;
     animation-delay: var(--delay, 0ms);
+  }
+}
+
+/* ---- Heatmap ---------------------------------------------------------------- */
+
+.blank-slot {
+  display: block;
+  width: var(--pitch);
+  height: var(--pitch);
+  padding: 2px;
+}
+.blank-slot::before {
+  /* Page color, so slots outside the month read as gaps in the card. */
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  background-color: #1a130d;
+}
+
+/* The month fills in once, day by day (delay set per cell). Never loops. */
+.cell-gold {
+  animation: cell-fill 240ms var(--ease-out) both;
+  animation-delay: var(--fill-delay, 0ms);
+}
+/* Today lights up after a waitlist signup: rare, so it gets a slower, softer fill. */
+.cell-gold[data-joined] {
+  animation-duration: 400ms;
+  animation-delay: 0ms;
+}
+
+/* Selection changes instantly: it's the most frequent action here, and arrow keys repeat. */
+.cell-ring {
+  opacity: 0;
+}
+.cell-ring[data-selected] {
+  opacity: 1;
+}
+.cell-ring-intro {
+  animation: enter-fade 240ms var(--ease-out) both;
+  animation-delay: var(--fill-delay, 0ms);
+}
+
+/* Press feedback: snaps in, eases back out (asymmetric). */
+.cell-face {
+  transition: transform 160ms var(--ease-out);
+}
+.cell-btn:active .cell-face {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+}
+
+/* Swapping the day card's content on a new selection. */
+.day-swap {
+  animation: day-swap 160ms var(--ease-out) both;
+}
+
+.hint-pointer {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hint-touch {
+    display: none;
+  }
+  .hint-pointer {
+    display: inline;
+  }
+  .cell-btn:hover .cell-ring:not([data-selected]) {
+    opacity: 0.4;
   }
 }
 
 /* Reduced motion: a short, still fade so content arrives without movement. */
 @media (prefers-reduced-motion: reduce) {
   .enter {
-    animation: enter-fade 200ms ease-out both;
+    animation: enter-fade 200ms var(--ease-out) both;
     animation-delay: 0ms;
+  }
+  /* The month is simply there, inside the card's fade. */
+  .cell-gold,
+  .cell-ring-intro {
+    animation: none;
+  }
+  .cell-gold[data-joined] {
+    animation: enter-fade 200ms var(--ease-out) both;
+  }
+  .day-swap {
+    animation: enter-fade 120ms var(--ease-out) both;
+  }
+  .cell-btn:active .cell-face {
+    transform: none;
+  }
+}
+
+@keyframes cell-fill {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes day-swap {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

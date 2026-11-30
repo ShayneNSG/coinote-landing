@@ -9,7 +9,7 @@ const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
 export default function Home() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <main className="mx-auto flex w-full max-w-[640px] flex-1 flex-col items-center px-6 pb-16 pt-14 text-center sm:pt-[clamp(3rem,7vh,5rem)]">
+      <main className="mx-auto flex w-full max-w-[640px] flex-1 flex-col items-center px-6 pb-16 pt-14 text-center sm:pt-[clamp(2.5rem,5vh,4rem)]">
         <h1 translate="no" className="enter font-serif text-wordmark font-normal text-primary">
           Coinote
         </h1>
@@ -22,7 +22,8 @@ export default function Home() {
           A money journal for iPhone. Type what you spend, and see your month as a gold heatmap.
         </p>
 
-        <div className="enter mt-9" style={delay(200)}>
+        {/* On desktop the card is wider than the text column so the day card fits beside the grid. */}
+        <div className="enter mt-8 w-full md:w-[42.5rem]" style={delay(200)}>
           <Heatmap />
         </div>
 
@@ -44,7 +45,7 @@ export default function Home() {
 
         <section
           aria-label="Join the waitlist"
-          className="enter mt-10 flex w-full max-w-[360px] flex-col items-center"
+          className="enter mt-8 flex w-full max-w-[360px] flex-col items-center"
           style={delay(320)}
         >
           <p className="text-body text-tertiary">Coming soon to iPhone. Be the first to know.</p>
