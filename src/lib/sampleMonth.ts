@@ -40,7 +40,7 @@ export const ENTRIES: Readonly<Record<number, readonly Entry[]>> = {
   11: [e("Bills", "Phone bill", 3500)],
   12: [e("Food", "Coffee", 475), e("Groceries", "Fruit and bread", 915), e("Food", "Lunch", 1350)],
   13: [e("Entertainment", "Movie ticket", 1400), e("Food", "Popcorn", 650)],
-  14: [e("Groceries", "Big grocery run", 5840), e("Transport", "Gas", 3800)],
+  14: [e("Groceries", "Big grocery run", 5840), e("Transport", "Gas", 3800), e("Food", "Coffee", 475)],
   15: [e("Food", "Coffee", 475)],
   16: [e("Food", "Lunch", 1190), e("Food", "Coffee", 475)],
   18: [e("Health", "Pharmacy", 1240), e("Food", "Coffee", 475)],
