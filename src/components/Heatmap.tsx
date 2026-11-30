@@ -1,86 +1,245 @@
-// A static example month, drawn the way the iPhone app draws it
-// (HeatmapCardView.swift): gold only, brighter = more spent, no numbers.
-// Category colors never appear here.
+"use client";
 
-const GOLD_MID = "#8B6F45";
-const GOLD_STANDARD = "#C9986A";
-const GOLD_BRIGHT = "#F5C98A";
+// The sample month, drawn the way the iPhone app draws it (HeatmapCardView.swift):
+// gold only, brighter = more spent. Each day is a button; the selected day's entries
+// show in an inline card (beside the grid on desktop, below it on phones).
+// Never shows or announces a month name or year. See src/lib/sampleMonth.ts.
 
-const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { WAITLIST_JOINED_EVENT } from "@/lib/events";
+import {
+  BRIGHTEST_DAY,
+  CATEGORY_COLORS,
+  DAYS_IN_MONTH,
+  FIRST_WEEKDAY,
+  JOINED_INTENSITY,
+  TODAY,
+  dayName,
+  dayTotal,
+  entriesFor,
+  formatMoney,
+  goldRamp,
+  intensity,
+  weekday,
+} from "@/lib/sampleMonth";
 
-// The month starts on a Wednesday and has 30 days. 0 = nothing logged that day.
-const LEADING_BLANKS = 3;
-const DAYS: number[] = [
-  0.35, 0.2, 0.55, 0.7, // Wed–Sat
-  0, 0.3, 0.25, 0.4, 0.45, 0, 0.95,
-  0.5, 0.2, 0.4, 0.3, 0.35, 0.25, 0.6,
-  0, 0.45, 0, 0, 0.3, 0.35, 0.55,
-  0.4, 0.25, 0.3, 0, 0.5,
-];
-
-function mix(a: string, b: string, t: number): string {
-  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
-  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
-  const out = pa.map((v, i) => Math.round(v + (pb[i] - v) * t));
-  return `rgb(${out.join(", ")})`;
-}
-
-// Same ramp as the app: 0 → mid, 0.5 → standard, 1 → bright.
-function goldRamp(t: number): string {
-  const c = Math.min(Math.max(t, 0), 1);
-  return c <= 0.5
-    ? mix(GOLD_MID, GOLD_STANDARD, c / 0.5)
-    : mix(GOLD_STANDARD, GOLD_BRIGHT, (c - 0.5) / 0.5);
-}
+const WEEKDAY_INITIALS = ["S", "M", "T", "W", "T", "F", "S"];
+const DAYS = Array.from({ length: DAYS_IN_MONTH }, (_, i) => i + 1);
+const TRAILING_BLANKS = (7 - ((FIRST_WEEKDAY + DAYS_IN_MONTH) % 7)) % 7;
 
 // Soft top light and bottom shade, as on the app's lit cells.
 const CELL_SHEEN =
   "linear-gradient(to bottom, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.06) 100%)";
 
-type Cell = { kind: "outside" } | { kind: "day"; intensity: number };
+// The month fills in once, day by day, like a month being logged. It starts after the
+// card has mostly arrived (the page entrance puts the card at 200ms) and spans ~1s.
+// Gaps shrink from ~52ms to ~13ms so it reads as a wave, not a metronome.
+const FILL_START_MS = 450;
+const FILL_SPAN_MS = 950;
+function fillDelay(day: number): number {
+  const x = (day - 1) / (DAYS_IN_MONTH - 1);
+  return Math.round(FILL_START_MS + FILL_SPAN_MS * (0.4 * x + 0.6 * (1 - (1 - x) ** 2)));
+}
 
-const cells: Cell[] = [
-  ...Array.from({ length: LEADING_BLANKS }, () => ({ kind: "outside" as const })),
-  ...DAYS.map((intensity) => ({ kind: "day" as const, intensity })),
-];
-while (cells.length % 7 !== 0) cells.push({ kind: "outside" });
+function cellLabel(day: number, joined: boolean): string {
+  if (day === TODAY) {
+    return `${weekday(day)}, today, ${joined ? "you joined the waitlist" : "nothing logged"}`;
+  }
+  const count = entriesFor(day).length;
+  if (count === 0) return `${dayName(day)}, nothing logged`;
+  return `${dayName(day)}, ${formatMoney(dayTotal(day))}, ${count} ${count === 1 ? "entry" : "entries"}`;
+}
 
-export function Heatmap({ className = "" }: { className?: string }) {
+const KEY_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+
+type WithDelay = CSSProperties & { "--fill-delay"?: string };
+
+export function Heatmap() {
+  const [selected, setSelected] = useState(BRIGHTEST_DAY);
+  const [interacted, setInteracted] = useState(false);
+  // The day card fades in on a tap or click, and swaps instantly on arrow keys:
+  // keyboard navigation repeats quickly and shouldn't wait on animation.
+  const [swapAnimated, setSwapAnimated] = useState(false);
+  const [joined, setJoined] = useState(false);
+  const buttons = useRef<Record<number, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    const onJoined = () => setJoined(true);
+    window.addEventListener(WAITLIST_JOINED_EVENT, onJoined);
+    return () => window.removeEventListener(WAITLIST_JOINED_EVENT, onJoined);
+  }, []);
+
+  const select = (day: number, via: "pointer" | "keyboard") => {
+    setSelected(day);
+    setInteracted(true);
+    setSwapAnimated(via === "pointer");
+  };
+
+  // One tab stop for the whole grid; arrow keys move between days and select them.
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    let next: number;
+    if (event.key in KEY_STEPS) next = selected + KEY_STEPS[event.key];
+    else if (event.key === "Home") next = 1;
+    else if (event.key === "End") next = DAYS_IN_MONTH;
+    else return;
+    event.preventDefault();
+    if (next < 1 || next > DAYS_IN_MONTH) return;
+    select(next, "keyboard");
+    buttons.current[next]?.focus();
+  };
+
+  return (
+    <div className="rounded-[20px] bg-surface p-4 text-left sm:p-6 md:grid md:grid-cols-[auto_1fr] md:gap-6 md:p-5">
+      <div className="mx-auto w-max">
+        <div className="mb-3 flex items-baseline justify-between text-caption text-tertiary">
+          <span>Sample month</span>
+          <span
+            aria-hidden="true"
+            className={`transition-opacity duration-150 ease-[var(--ease-out)] ${interacted ? "opacity-0" : ""}`}
+          >
+            <span className="hint-touch">Tap a day</span>
+            <span className="hint-pointer">Click a day</span>
+          </span>
+        </div>
+
+        <div className="grid grid-cols-[repeat(7,var(--pitch))]" aria-hidden="true">
+          {WEEKDAY_INITIALS.map((d, i) => (
+            <span key={i} className="text-center text-micro font-medium text-tertiary">
+              {d}
+            </span>
+          ))}
+        </div>
+
+        <div
+          role="group"
+          aria-label="Sample month. Choose a day to see what was logged."
+          className="mt-1.5 grid grid-cols-[repeat(7,var(--pitch))]"
+        >
+          {Array.from({ length: FIRST_WEEKDAY }, (_, i) => (
+            <span key={`lead-${i}`} aria-hidden="true" className="blank-slot" />
+          ))}
+
+          {DAYS.map((day) => {
+            const isToday = day === TODAY;
+            const isSelected = day === selected;
+            const lit = isToday ? joined : dayTotal(day) > 0;
+            const t = isToday ? JOINED_INTENSITY : intensity(day);
+            const goldStyle: WithDelay = {
+              backgroundColor: goldRamp(t),
+              backgroundImage: CELL_SHEEN,
+              boxShadow: t > 0.85 ? "0 0 8px rgba(201, 152, 106, 0.2)" : undefined,
+              "--fill-delay": `${fillDelay(day)}ms`,
+            };
+            // The default selection's ring arrives with its cell instead of before it.
+            const ringIntro = isSelected && !interacted;
+
+            return (
+              <button
+                key={day}
+                ref={(el) => {
+                  buttons.current[day] = el;
+                }}
+                type="button"
+                tabIndex={isSelected ? 0 : -1}
+                aria-pressed={isSelected}
+                aria-label={cellLabel(day, joined)}
+                aria-controls="sample-day"
+                // detail === 0 means Enter/Space on a focused button, not a tap or click.
+                onClick={(event) => select(day, event.detail === 0 ? "keyboard" : "pointer")}
+                onKeyDown={onKeyDown}
+                className="cell-btn group relative h-[var(--pitch)] w-[var(--pitch)] rounded-[10px] p-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent"
+              >
+                <span className="cell-face relative block h-full w-full rounded-[7px] bg-cell-empty">
+                  {lit && (
+                    <span
+                      aria-hidden="true"
+                      data-joined={isToday ? "" : undefined}
+                      className="cell-gold absolute inset-0 rounded-[7px]"
+                      style={goldStyle}
+                    />
+                  )}
+                  {isToday && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-px rounded-[6px] border border-gold-standard"
+                    />
+                  )}
+                </span>
+                <span
+                  aria-hidden="true"
+                  data-selected={isSelected ? "" : undefined}
+                  className={`cell-ring pointer-events-none absolute inset-[-1px] rounded-[10px] border-[1.5px] border-gold-bright ${
+                    ringIntro ? "cell-ring-intro" : ""
+                  }`}
+                  style={ringIntro ? ({ "--fill-delay": `${fillDelay(day)}ms` } as WithDelay) : undefined}
+                />
+              </button>
+            );
+          })}
+
+          {Array.from({ length: TRAILING_BLANKS }, (_, i) => (
+            <span key={`trail-${i}`} aria-hidden="true" className="blank-slot" />
+          ))}
+        </div>
+      </div>
+
+      <DayCard day={selected} joined={joined} animate={swapAnimated} />
+    </div>
+  );
+}
+
+function DayCard({ day, joined, animate }: { day: number; joined: boolean; animate: boolean }) {
+  const isToday = day === TODAY;
+  const entries = isToday ? [] : entriesFor(day);
+  const message = isToday && joined ? "You joined the waitlist." : "Nothing logged.";
+
   return (
     <div
-      role="img"
-      aria-label="An example month in Coinote. Each day is a small square; brighter gold means more was spent that day."
-      className={`rounded-[20px] bg-surface p-5 [--cell:2rem] sm:p-6 sm:[--cell:2.25rem] ${className}`}
+      id="sample-day"
+      // Reserves three rows (1px border + 16px padding + 24px date + 4px + 3 × 52px = 201px)
+      // so choosing a different day never moves the page.
+      className="mt-4 min-h-[201px] border-t border-divider pt-4 md:mt-0 md:min-h-0 md:border-l md:border-t-0 md:pl-6 md:pt-0.5"
     >
-      <div className="grid grid-cols-[repeat(7,var(--cell))] gap-x-1" aria-hidden="true">
-        {WEEKDAYS.map((d, i) => (
-          <span key={i} className="text-center text-micro font-medium text-tertiary">
-            {d}
-          </span>
-        ))}
-      </div>
-      <div className="mt-2 grid grid-cols-[repeat(7,var(--cell))] gap-1" aria-hidden="true">
-        {cells.map((cell, i) => {
-          if (cell.kind === "outside") {
-            // Page color, so these read as gaps in the card rather than extra days.
-            return <span key={i} className="aspect-square rounded-[7px] bg-background" />;
-          }
-          if (cell.intensity === 0) {
-            return <span key={i} className="aspect-square rounded-[7px] bg-cell-empty" />;
-          }
-          return (
-            <span
-              key={i}
-              className="aspect-square rounded-[7px]"
-              style={{
-                backgroundColor: goldRamp(cell.intensity),
-                backgroundImage: CELL_SHEEN,
-                boxShadow:
-                  cell.intensity > 0.85 ? "0 0 12px rgba(201, 152, 106, 0.2)" : undefined,
-              }}
-            />
-          );
-        })}
+      {/* Keyed so a new selection (or a signup on today) swaps the content in place. */}
+      <div key={`${day}-${joined}`} className={animate ? "day-swap" : undefined}>
+        <div className="flex items-baseline justify-between gap-4">
+          <p className="text-row font-semibold leading-6 text-primary">
+            {isToday ? `${weekday(day)} · Today` : dayName(day)}
+          </p>
+          {entries.length > 0 && (
+            <p className="text-amount font-semibold tabular-nums text-primary">
+              {formatMoney(dayTotal(day))}
+            </p>
+          )}
+        </div>
+
+        {entries.length > 0 ? (
+          <ul className="mt-1">
+            {entries.map((entry, i) => (
+              <li
+                key={i}
+                className="flex h-[3.25rem] items-center gap-3 border-b border-divider last:border-b-0"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: CATEGORY_COLORS[entry.category] }}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-row font-semibold leading-tight text-primary">
+                    {entry.category}
+                  </span>
+                  <span className="block truncate text-fine text-tertiary">{entry.note}</span>
+                </span>
+                <span className="text-row font-semibold tabular-nums text-primary">
+                  {formatMoney(entry.cents)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="pt-3 text-body text-tertiary">{message}</p>
+        )}
       </div>
     </div>
   );

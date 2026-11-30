@@ -16,6 +16,13 @@ colors:
   heatmap-gold-mid: "#8B6F45"
   heatmap-gold-standard: "#C9986A"
   heatmap-gold-bright: "#F5C98A"
+  category-food: "#E8847A"
+  category-groceries: "#C97D5A"
+  category-transport: "#7AA8C9"
+  category-shopping: "#D48AA8"
+  category-entertainment: "#8B7AB8"
+  category-bills: "#6B7A8C"
+  category-health: "#7BA88A"
 typography:
   wordmark:
     fontFamily: "Instrument Serif, serif"
@@ -47,6 +54,21 @@ typography:
     fontSize: "13px"
     fontWeight: 400
     lineHeight: 1.5
+  amount:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 600
+    lineHeight: 1.4
+  row:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 600
+    lineHeight: 1.35
+  caption:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 1
 rounded:
   control: "8px"
   checkbox: "5px"
@@ -183,11 +205,22 @@ Gently rounded controls (8px) for the input and button, 5px for the checkbox, 7p
 - Row one: "Follow @coinoteapp on X" and "Building in public: @ShayneNSG". These stack on phones.
 - Row two: Privacy · Support.
 
-### Gold Heatmap (signature)
-- An example month on an Ink Well card (20px radius, 20–24px padding), with weekday initials at 9px in Faded Ink.
-- Seven columns of 32–36px cells with 4px gaps and 7px corners.
-- Empty days use `heatmap-empty`. Spending days interpolate along the gold ramp. Slots outside the month are filled with the page colour.
-- The heatmap has no numbers, no legend, and no category tint. It's exposed to screen readers as one image with a plain description.
+### Gold Heatmap (signature, interactive)
+- **Data:** an invented sample month in `src/lib/sampleMonth.ts` (30 days starting on a Sunday; day 30 is the sample "today"). Brightness uses the app's rule: the day's total ÷ max(biggest day, $50). The link preview card (`scripts/og/og-card.html`) carries a copy of the daily totals; keep the two in sync.
+- **No month or year, ever.** Days read "Thursday the 12th"; today reads "Monday · Today". The only label is "Sample month".
+- **Card:** Ink Well (20px radius). Phones: 16px padding, day card below the grid with a Worn Edge divider. Desktop (`md`+): 20px padding, the card widens to 680px and the day card sits beside the grid with a vertical divider.
+- **Cells are buttons:** a 44px slot (`--pitch`, shrinking only below 390px) holding a 40px cell with 7px corners. Empty days use `heatmap-empty`; spending days use the gold ramp; slots outside the month use the page colour. One Tab stop; arrow keys, Home and End move and select. Labels read "Thursday the 12th, $27.40, 3 entries".
+- **Rings:** today has a 1px Candle Gold inset outline (as in the app). The selected day has a 1.5px Ember Gold (`heatmap-gold-bright`) ring 1px outside the cell. Keyboard focus adds a 2px Candle Gold outline 3px further out. Hover (mouse only) shows the ring at 40%.
+- **Day card:** date (15px semibold cream) with the day's total right-aligned (17px semibold, tabular). Rows are 52px: an 8px category dot, category (15px semibold) over note (13px Faded Ink), amount (15px semibold, tabular). Fixed at three rows tall so selecting a day never moves the page. Empty: "Nothing logged."
+- **Category colours** appear only on those 8px dots, never on the grid.
+- **Signup:** a successful waitlist signup lights today at the standard gold; its card reads "You joined the waitlist."
+
+### Heatmap motion
+- **Fill-in, once per load:** each lit cell fades in from the empty colour (opacity + scale 0.92→1, 240ms, `--ease-out`). Delays run 450ms→~1.4s with gaps shrinking from ~52ms to ~13ms, so it reads as a wave. Never loops.
+- **Selection:** instant ring change. The day card fades in (160ms, 2px rise) on a tap or click, and swaps instantly on keys.
+- **Press:** the cell scales to 0.96 in 90ms and eases back in 160ms.
+- **Signup:** today fills over 400ms.
+- **Reduced motion:** no fill sequence (the month is simply there inside the card's fade); signup and day card use a short opacity fade only.
 
 ## Do's and Don'ts
 
@@ -204,6 +237,8 @@ Gently rounded controls (8px) for the input and button, 5px for the checkbox, 7p
 - **Don't** use exclamation marks, emoji, hype words, or "AI-powered". (LOCKED)
 - **Don't** mention sync, a widget, a web app, or data import. (LOCKED)
 - **Don't** put category colours on the heatmap. (LOCKED)
+- **Don't** show or announce the sample month's name or year. The site stays live for months.
+- **Don't** add charts, comparisons, or "you spent more/less" language to the heatmap or day card.
 - **Don't** introduce a second accent colour, gradients, or red or green signalling.
 - **Don't** set readable text in Pencil (`#6B665C`).
 - **Don't** replace the look. Refine it.
