@@ -26,13 +26,18 @@ export default function SupportPage() {
 
       <Section title="Where does my data live?">
         <p>
-          On your iPhone, and nowhere else. Coinote has no server and no accounts, so your entries
-          never leave the device. If you back up your iPhone with iCloud or a computer, that backup
-          can include Coinote&rsquo;s data.
+          Your entries stay on your iPhone. Coinote has no server and no accounts, and it never sends
+          your entries to us. If iCloud Drive is on, Coinote also keeps a backup of your journal in
+          your own iCloud, so you can get it back on a new iPhone or after reinstalling.
         </p>
         <p>
-          Deleting the app deletes your entries. Because nothing is stored online, we can&rsquo;t
-          recover them for you. Read the full{" "}
+          To get it back, install Coinote while signed in with the same Apple Account, with iCloud
+          Drive on. When you open it, Coinote finds the backup and offers to restore your journal.
+        </p>
+        <p>
+          If iCloud Drive is off, Coinote keeps no backup, and deleting the app deletes your entries
+          for good. The only exception is a backup of your whole iPhone, to iCloud or a computer,
+          which can include Coinote&rsquo;s data. Read the full{" "}
           <Link href="/privacy" className={linkClass}>
             privacy policy
           </Link>
@@ -40,7 +45,21 @@ export default function SupportPage() {
         </p>
       </Section>
 
-      {/* TODO: add "How do I restore a purchase?" back when the unlock ships. See README. */}
+      <Section title="How do I get Coinote Gold back on a new iPhone?">
+        <p>
+          Open Coinote, go to Settings, and under About, tap Restore purchase. Make sure
+          you&rsquo;re signed in with the same Apple Account you bought it with. Coinote Gold
+          isn&rsquo;t part of the iCloud backup, so restore it this way even after your journal
+          comes back. If someone in your Family Sharing group bought it, it works for you too.
+        </p>
+      </Section>
+
+      <Section title="How do I reorder my categories?">
+        <p>
+          In Coinote, go to Settings, tap Manage categories, then tap Reorder. Or, while adding an
+          expense, press and hold a category and tap Move to front.
+        </p>
+      </Section>
 
       <Section title="How do I get in touch?">
         <p>
