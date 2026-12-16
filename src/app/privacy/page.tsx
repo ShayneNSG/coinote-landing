@@ -13,7 +13,7 @@ export default function PrivacyPage() {
   return (
     <DocPage
       title="Privacy"
-      updated="28 November 2026"
+      updated="16 December 2026"
       intro={
         <p>
           The short version: the Coinote app collects nothing. This website keeps only the email you
@@ -56,7 +56,7 @@ export default function PrivacyPage() {
 
       <Section title="Purchases">
         <p>
-          Coinote is free to use. If you buy the optional unlock, Apple handles the purchase.
+          Coinote is free to use. If you buy Coinote Gold, the optional one-time unlock, Apple handles the purchase.
           Coinote never sees your name, your card, or any payment details. Apple only tells the app
           whether the unlock has been bought, so it can open it for you.
         </p>
